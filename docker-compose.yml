@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: fastapi-mysql-db
+    # 国内拉取 MySQL 镜像时，自动走宿主机配置的 registry-mirrors
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: fastapi_db
+      MYSQL_USER: fastapi
+      MYSQL_PASSWORD: fastapi123
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      # 使用宿主机网络加速构建时 pip 下载（可选）[reference:8]
+      network: host
+    container_name: fastapi-app
+    restart: unless-stopped
+    environment:
+      MYSQL_HOST: db
+      MYSQL_PORT: 3306
+      MYSQL_USER: fastapi
+      MYSQL_PASSWORD: fastapi123
+      MYSQL_DATABASE: fastapi_db
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    # 开发环境可挂载代码实现热重载
+    # volumes:
+    #   - ./app:/app/app
+
+volumes:
+  mysql_data:
