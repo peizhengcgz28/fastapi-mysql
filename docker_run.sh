@@ -2,10 +2,10 @@
 export DOCKER_BUILDKIT=1
 
 # 停止
-docker-compose down
+docker compose down
 
 # 构建并启动
-docker-compose up -d --build
+docker compose up -d --build
 
 # 查看构建日志
-docker-compose logs -f app
+docker compose logs -f app
