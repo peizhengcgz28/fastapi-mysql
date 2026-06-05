@@ -8,4 +8,4 @@ docker compose down
 docker compose up -d --build
 
 # 查看构建日志
-docker compose logs -f app
+docker compose logs --tail=50 app
